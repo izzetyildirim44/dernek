@@ -2151,6 +2151,9 @@ body:has(.uye-sayfa.yazdir) .icerik {
   color: #000;
   background: #fff;
   border-bottom: 1px solid #d1d5db;
+  font-size: 9pt;
+  line-height: 1.25;
+  padding: 4.5px 8px;
 }
 
 .uye-sayfa.yazdir .kalan-var { color: #7f1d1d; }
@@ -2261,7 +2264,14 @@ body:has(.uye-sayfa.yazdir) .icerik {
   }
   .uye-sayfa .tablo thead { display: table-header-group; }
   .uye-sayfa .tablo tr { break-inside: avoid; }
-  .uye-sayfa .tablo th, .uye-sayfa .tablo td { color: #000 !important; background: #fff !important; border-bottom: 1px solid #ccc !important; }
+  .uye-sayfa .tablo th, .uye-sayfa .tablo td {
+    color: #000 !important;
+    background: #fff !important;
+    border-bottom: 1px solid #ccc !important;
+    font-size: 9pt !important;
+    line-height: 1.25 !important;
+    padding: 4.5px 8px !important;
+  }
   .uye-sayfa .uye-islem { display: none !important; }
   .uye-baski-ust { display: table-row; }
   .uye-baski-ust th {
