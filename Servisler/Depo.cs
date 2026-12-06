@@ -192,6 +192,12 @@ public sealed class Depo
               DosyaAd TEXT NOT NULL,
               Kayit TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS YilDevir (
+              DernekId INTEGER NOT NULL,
+              Yil INTEGER NOT NULL,
+              Tutar REAL NOT NULL DEFAULT 0,
+              PRIMARY KEY(DernekId, Yil)
+            );
             PRAGMA journal_mode=WAL;
             PRAGMA synchronous=NORMAL;
             PRAGMA temp_store=MEMORY;
@@ -484,6 +490,7 @@ public sealed class Depo
             k.ExecuteNonQuery();
         }
         Sil("DELETE FROM Evrak WHERE DernekId=$d");
+        Sil("DELETE FROM YilDevir WHERE DernekId=$d");
         Sil("DELETE FROM Toplanti WHERE DernekId=$d");
         Sil("DELETE FROM Kasa WHERE DernekId=$d");
         Sil("DELETE FROM Odeme WHERE DernekId=$d");
@@ -1712,6 +1719,8 @@ public sealed class Depo
             SELECT DISTINCT CAST(substr(Tarih, 1, 4) AS INTEGER) FROM Odeme WHERE DernekId=$d
             UNION
             SELECT DISTINCT CAST(substr(Tarih, 1, 4) AS INTEGER) FROM Kasa WHERE DernekId=$d
+            UNION
+            SELECT DISTINCT Yil FROM YilDevir WHERE DernekId=$d
             """;
         k.Parameters.AddWithValue("$d", dernekId);
         var set = new HashSet<int>();
@@ -1772,6 +1781,7 @@ public sealed class Depo
         var yillar = KayitYillari(dernekId);
         var borc = new Dictionary<int, decimal>();
         var odenen = new Dictionary<int, decimal>();
+        var manuelDevir = new Dictionary<int, decimal>();
         using var bag = Ac();
         using (var k = bag.CreateCommand())
         {
@@ -1799,13 +1809,24 @@ public sealed class Depo
                 if (YilGecerli(y)) odenen[y] = Convert.ToDecimal(r.GetDouble(1));
             }
         }
+        using (var k = bag.CreateCommand())
+        {
+            k.CommandText = "SELECT Yil, Tutar FROM YilDevir WHERE DernekId=$d";
+            k.Parameters.AddWithValue("$d", dernekId);
+            using var r = k.ExecuteReader();
+            while (r.Read())
+            {
+                var y = r.GetInt32(0);
+                if (YilGecerli(y)) manuelDevir[y] = Convert.ToDecimal(r.GetDouble(1));
+            }
+        }
         decimal oncekiToplam = 0;
         var sirali = new List<YilRapor>();
         foreach (var y in yillar.OrderBy(x => x))
         {
             borc.TryGetValue(y, out var toplanacak);
             odenen.TryGetValue(y, out var toplanan);
-            var devreden = oncekiToplam;
+            var devreden = manuelDevir.TryGetValue(y, out var sabitDevir) ? sabitDevir : oncekiToplam;
             var toplam = toplanan + devreden;
             oncekiToplam = toplam;
             sirali.Add(new YilRapor
