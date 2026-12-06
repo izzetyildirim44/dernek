@@ -40,7 +40,7 @@ public sealed class UyeKayit
     public string AyrilisTarih { get; set; } = "";
     public decimal Borc { get; set; }
     public decimal Odenen { get; set; }
-    public decimal Kalan => Borc - Odenen;
+    public decimal Kalan => Math.Max(0m, Borc - Odenen);
 }
 
 public sealed class UyeAdKayit
@@ -161,7 +161,8 @@ public sealed class PanelOzet
     public decimal KasaGider { get; set; }
     public int ToplantiSayisi { get; set; }
     public int EvrakSayisi { get; set; }
-    public decimal Kalan => ToplamBorc - ToplamOdenen;
+    public decimal KalanBorc { get; set; }
+    public decimal Kalan => KalanBorc;
     public decimal KasaBakiye => KasaGelir - KasaGider;
 }
 

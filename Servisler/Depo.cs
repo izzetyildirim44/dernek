@@ -1755,7 +1755,10 @@ public sealed class Depo
               (SELECT IFNULL(SUM(Tutar),0) FROM Kasa WHERE DernekId=$d AND Tur='Gelir' AND Tarih>=$a AND Tarih<$z),
               (SELECT IFNULL(SUM(Tutar),0) FROM Kasa WHERE DernekId=$d AND Tur='Gider' AND Tarih>=$a AND Tarih<$z),
               (SELECT COUNT(*) FROM Toplanti WHERE DernekId=$d AND Tarih>=$a AND Tarih<$z),
-              (SELECT COUNT(*) FROM Evrak WHERE DernekId=$d AND Kayit>=$a AND Kayit<$z)
+              (SELECT COUNT(*) FROM Evrak WHERE DernekId=$d AND Kayit>=$a AND Kayit<$z),
+              (SELECT IFNULL(SUM(CASE WHEN b.Toplam - IFNULL(o.Toplam, 0) > 0 THEN b.Toplam - IFNULL(o.Toplam, 0) ELSE 0 END), 0)
+               FROM (SELECT UyeId, SUM(Tutar) AS Toplam FROM AidatBorc WHERE DernekId=$d AND Yil=$y GROUP BY UyeId) b
+               LEFT JOIN (SELECT UyeId, SUM(Tutar) AS Toplam FROM Odeme WHERE DernekId=$d AND Tarih>=$a AND Tarih<$z GROUP BY UyeId) o ON o.UyeId=b.UyeId)
             """;
         k.Parameters.AddWithValue("$d", dernekId);
         k.Parameters.AddWithValue("$y", yil);
@@ -1772,7 +1775,8 @@ public sealed class Depo
             KasaGelir = Convert.ToDecimal(r.GetDouble(3)),
             KasaGider = Convert.ToDecimal(r.GetDouble(4)),
             ToplantiSayisi = r.GetInt32(5),
-            EvrakSayisi = r.GetInt32(6)
+            EvrakSayisi = r.GetInt32(6),
+            KalanBorc = Convert.ToDecimal(r.GetDouble(7))
         };
     }
 
