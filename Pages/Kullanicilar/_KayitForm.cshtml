@@ -1,26 +1,30 @@
 @model DernekTakip.Pages.Kullanicilar.IndexModel
 @using DernekTakip.Servisler
+@{
+    var kendiHesabi = Model.Id != 0 && Model.Id == Model.User.KullaniciId() && !Model.Sistem;
+}
 
 <form class="form" method="post" action="@Model.Yol("/Kullanicilar?handler=Kaydet")">
     @Html.AntiForgeryToken()
-    <h2 id="kul-pencere-baslik">@(Model.Id == 0 ? "Yeni Yetkili" : "Kullanıcı Düzenle")</h2>
+    <h2 id="kul-pencere-baslik">@(Model.Id == 0 ? "Yeni Yetkili" : "Kullanıcı Düzenle / Şifre Yenile")</h2>
+    @if (Model.Uyari is not null) { <p class="uyari">@Model.Uyari</p> }
     <input type="hidden" name="Id" value="@Model.Id" />
     <div class="grid-2">
         <label>Ad Soyad
             <input name="Ad" value="@Model.Ad" required />
         </label>
         <label>Kullanıcı Adı
-            <input name="KullaniciAdi" value="@Model.KullaniciAdi" required />
+            <input name="KullaniciAdi" value="@Model.KullaniciAdi" required minlength="3" />
         </label>
-        <label>@(Model.Id == 0 ? "Şifre" : "Yeni Şifre (Boşsa Değişmez)")
+        <label>@(Model.Id == 0 ? "Şifre (En az 6 karakter)" : "Yeni Şifre (En az 6 karakter · boşsa değişmez)")
             <span class="sifre-alan">
                 @if (Model.Id == 0)
                 {
-                    <input name="Sifre" type="password" autocomplete="new-password" required />
+                    <input name="Sifre" type="password" autocomplete="new-password" minlength="6" placeholder="En az 6 karakter" required />
                 }
                 else
                 {
-                    <input name="Sifre" type="password" autocomplete="new-password" />
+                    <input name="Sifre" type="password" autocomplete="new-password" minlength="6" placeholder="Değiştirmek için en az 6 karakter girin" />
                 }
                 <button type="button" class="sifre-goz" aria-label="Şifreyi göster" title="Şifreyi göster">
                     <svg class="goz-acik" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
@@ -29,35 +33,43 @@
             </span>
         </label>
         <label>Rol
-            <select name="Rol">
-                @if (Model.Sistem)
-                {
-                    if (Model.Rol == "Sistem")
+            @if (kendiHesabi)
+            {
+                <input type="hidden" name="Rol" value="@Model.Rol" />
+                <input value="@Oturum.RolYazi(Model.Rol)" disabled />
+            }
+            else
+            {
+                <select name="Rol">
+                    @if (Model.Sistem)
                     {
-                        <option value="Sistem" selected>Sistem</option>
+                        if (Model.Rol == "Sistem")
+                        {
+                            <option value="Sistem" selected>Sistem</option>
+                        }
+                        else
+                        {
+                            <option value="Sistem">Sistem</option>
+                        }
+                    }
+                    @if (Model.Rol == "Yonetici")
+                    {
+                        <option value="Yonetici" selected>Yönetici</option>
                     }
                     else
                     {
-                        <option value="Sistem">Sistem</option>
+                        <option value="Yonetici">Yönetici</option>
                     }
-                }
-                @if (Model.Rol == "Yonetici")
-                {
-                    <option value="Yonetici" selected>Yönetici</option>
-                }
-                else
-                {
-                    <option value="Yonetici">Yönetici</option>
-                }
-                @if (Model.Rol == "Kullanici")
-                {
-                    <option value="Kullanici" selected>Kullanıcı</option>
-                }
-                else
-                {
-                    <option value="Kullanici">Kullanıcı</option>
-                }
-            </select>
+                    @if (Model.Rol == "Kullanici")
+                    {
+                        <option value="Kullanici" selected>Kullanıcı</option>
+                    }
+                    else
+                    {
+                        <option value="Kullanici">Kullanıcı</option>
+                    }
+                </select>
+            }
         </label>
     </div>
     <div class="form-aksiyon">

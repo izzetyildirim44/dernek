@@ -4,15 +4,22 @@
 @{
     ViewData["Title"] = "Kullanıcılar";
     var tek = Model.KullaniciSayisi <= 1;
+    var aktifKullaniciId = Model.User.KullaniciId();
 }
 
-<h1>Kullanıcılar</h1>
-<p class="ozet">Sistem tüm dernekleri görür. Yönetici yalnız kendi derneğini. Kullanıcı tahsilat ve kayıt girer.</p>
-@if (Model.Uyari is not null) { <p class="uyari">@Model.Uyari</p> }
+<div class="kul-ust-bar">
+    <div>
+        <h1>Kullanıcılar</h1>
+        <p class="ozet">Sistem tüm dernekleri görür. Yönetici yalnız kendi derneğini yönetir. Her kullanıcı kendi şifresini değiştirebilir.</p>
+    </div>
+    <a class="btn-sifre-degistir" href="@Model.Yol("/Kullanicilar?sifre=1")">Şifremi Değiştir</a>
+</div>
+
+@if (Model.Uyari is not null && !Model.Yonetici && !Model.SifrePencere) { <p class="uyari">@Model.Uyari</p> }
 @if (Model.Tamam is not null) { <p class="tamam">@Model.Tamam</p> }
 @if (!Model.Yonetici)
 {
-    <p class="uyari">Kullanıcı eklemek için yönetici yetkisi gerekir.</p>
+    <p class="uyari">Yeni kullanıcı eklemek veya diğer kullanıcıları düzenlemek için yönetici yetkisi gerekir.</p>
 }
 else if (Model.Id == 0)
 {
@@ -31,10 +38,14 @@ else if (Model.Id == 0)
                 <td>@k.KullaniciAdi</td>
                 <td>@Oturum.RolYazi(k.Rol)</td>
                 <td class="kul-islem">
+                    @if (k.Id == aktifKullaniciId)
+                    {
+                        <a class="btn-ince" href="@Model.Yol("/Kullanicilar?sifre=1")">Şifre Değiştir</a>
+                    }
                     @if (Model.Yonetici)
                     {
                         <a class="btn-duzenle" asp-page="/Kullanicilar/Index" asp-route-id="@k.Id">Düzenle</a>
-                        @if (tek)
+                        @if (tek || k.Id == aktifKullaniciId)
                         {
                             <button class="btn-sil" type="button" disabled>Sil</button>
                         }
@@ -65,5 +76,75 @@ else if (Model.Id == 0)
     document.getElementById("kul-pencere-arka")?.addEventListener("click", function (e) {
       if (e.target === this) location.assign(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Yol("/Kullanicilar"))));
     });
+    </script>
+}
+
+@if (Model.SifrePencere)
+{
+    <div class="uye-pencere-arka" id="sifre-pencere-arka">
+        <div class="uye-pencere kul-sifre-pencere" role="dialog" aria-modal="true" aria-labelledby="sifre-pencere-baslik">
+            <form class="form" method="post" action="@Model.Yol("/Kullanicilar?handler=SifreDegistir")">
+                @Html.AntiForgeryToken()
+                <h2 id="sifre-pencere-baslik">Şifremi Değiştir (@Model.User.Ad())</h2>
+                <p class="ozet" style="margin:0">Güvenliğiniz için mevcut şifrenizi doğrulayıp en az 6 karakterli yeni şifrenizi belirleyin.</p>
+                @if (Model.Uyari is not null) { <p class="uyari">@Model.Uyari</p> }
+
+                <label>Mevcut Şifre
+                    <span class="sifre-alan">
+                        <input name="MevcutSifre" type="password" autocomplete="current-password" placeholder="Mevcut şifreniz" required autofocus />
+                        <button type="button" class="sifre-goz" aria-label="Şifreyi göster" title="Şifreyi göster">
+                            <svg class="goz-acik" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                            <svg class="goz-kapali" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 4l16 16"/></svg>
+                        </button>
+                    </span>
+                </label>
+
+                <div class="grid-2">
+                    <label>Yeni Şifre (En az 6 karakter)
+                        <span class="sifre-alan">
+                            <input name="YeniSifre" type="password" autocomplete="new-password" minlength="6" placeholder="En az 6 karakter" required />
+                            <button type="button" class="sifre-goz" aria-label="Şifreyi göster" title="Şifreyi göster">
+                                <svg class="goz-acik" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                                <svg class="goz-kapali" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 4l16 16"/></svg>
+                            </button>
+                        </span>
+                    </label>
+                    <label>Yeni Şifre (Tekrar)
+                        <span class="sifre-alan">
+                            <input name="YeniSifreTekrar" type="password" autocomplete="new-password" minlength="6" placeholder="Yeni şifreyi tekrar girin" required />
+                            <button type="button" class="sifre-goz" aria-label="Şifreyi göster" title="Şifreyi göster">
+                                <svg class="goz-acik" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                                <svg class="goz-kapali" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 4l16 16"/></svg>
+                            </button>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="form-aksiyon">
+                    <button type="submit">Şifreyi Güncelle</button>
+                    <a class="btn-ince" href="@Model.Yol("/Kullanicilar")">Vazgeç</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+    (function () {
+      document.getElementById("sifre-pencere-arka")?.addEventListener("click", function (e) {
+        if (e.target === this) location.assign(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Yol("/Kullanicilar"))));
+      });
+      document.querySelectorAll("#sifre-pencere-arka .sifre-goz").forEach(function (btn) {
+        if (btn.dataset.bagli) return;
+        btn.dataset.bagli = "1";
+        btn.addEventListener("click", function () {
+          var inp = this.parentElement.querySelector("input");
+          var gizli = inp.type === "password";
+          inp.type = gizli ? "text" : "password";
+          this.classList.toggle("acik", gizli);
+          var yazi = gizli ? "Şifreyi gizle" : "Şifreyi göster";
+          this.setAttribute("aria-label", yazi);
+          this.setAttribute("title", yazi);
+        });
+      });
+    })();
     </script>
 }

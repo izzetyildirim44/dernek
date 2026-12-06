@@ -715,9 +715,9 @@ public sealed class Depo
         kullaniciAdi = (kullaniciAdi ?? "").Trim();
         sifre = string.IsNullOrWhiteSpace(sifre) ? null : sifre.Trim();
         if (ad.Length < 2 || kullaniciAdi.Length < 3)
-            throw new InvalidOperationException("Ad ve kullanıcı adı (en az 3) gerekli.");
+            throw new InvalidOperationException("Ad ve kullanıcı adı (en az 3 karakter) gerekli.");
         if (sifre is not null && sifre.Length < 6)
-            throw new InvalidOperationException("Şifre en az 6 karakter olmalı.");
+            throw new InvalidOperationException("Yeni şifre en az 6 karakter olmalıdır.");
         if (rol is not (Oturum.Sistem or Oturum.Yonetici or Oturum.Kullanici))
             rol = Oturum.Kullanici;
         using var bag = Ac();
@@ -741,6 +741,44 @@ public sealed class Depo
         k.Parameters.AddWithValue("$i", id);
         try { k.ExecuteNonQuery(); }
         catch (SqliteException) { throw new InvalidOperationException("Bu kullanıcı adı kayıtlı."); }
+    }
+
+    public void KullaniciSifreDegistir(int kullaniciId, string? mevcutSifre, string? yeniSifre, string? yeniSifreTekrar)
+    {
+        if (kullaniciId <= 0)
+            throw new InvalidOperationException("Geçersiz kullanıcı oturumu.");
+
+        mevcutSifre = (mevcutSifre ?? "").Trim();
+        yeniSifre = (yeniSifre ?? "").Trim();
+        yeniSifreTekrar = (yeniSifreTekrar ?? "").Trim();
+
+        if (mevcutSifre.Length == 0)
+            throw new InvalidOperationException("Lütfen mevcut şifrenizi girin.");
+        if (yeniSifre.Length < 6)
+            throw new InvalidOperationException("Yeni şifre en az 6 karakter olmalıdır.");
+        if (!string.Equals(yeniSifre, yeniSifreTekrar, StringComparison.Ordinal))
+            throw new InvalidOperationException("Yeni şifre ile şifre tekrarı eşleşmiyor.");
+
+        using var bag = Ac();
+        string mevcutHash;
+        using (var oku = bag.CreateCommand())
+        {
+            oku.CommandText = "SELECT SifreHash, Aktif FROM Kullanici WHERE Id=$i";
+            oku.Parameters.AddWithValue("$i", kullaniciId);
+            using var r = oku.ExecuteReader();
+            if (!r.Read() || r.GetInt32(1) == 0)
+                throw new InvalidOperationException("Kullanıcı hesabı bulunamadı veya pasif.");
+            mevcutHash = r.GetString(0);
+        }
+
+        if (Hasher.VerifyHashedPassword(null!, mevcutHash, mevcutSifre) == PasswordVerificationResult.Failed)
+            throw new InvalidOperationException("Mevcut şifreniz hatalı.");
+
+        using var guncelle = bag.CreateCommand();
+        guncelle.CommandText = "UPDATE Kullanici SET SifreHash=$s WHERE Id=$i";
+        guncelle.Parameters.AddWithValue("$s", Hasher.HashPassword(null!, yeniSifre));
+        guncelle.Parameters.AddWithValue("$i", kullaniciId);
+        guncelle.ExecuteNonQuery();
     }
 
     public void KullaniciSil(int id, int silenId)
