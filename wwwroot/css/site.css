@@ -2324,6 +2324,60 @@ body:has(.uye-sayfa.yazdir) .icerik {
   gap: 20px;
 }
 
+.profil-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 20px;
+}
+
+.profil-fieldset:disabled .btn-satir-ekle,
+.profil-fieldset:disabled .btn-satir-sil {
+  display: none !important;
+}
+
+.profil-izole-rozet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 3.5px 10px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.38);
+  color: #6ee7b7;
+  font-family: var(--font-kod);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.btn-logo-yerlestir {
+  background: linear-gradient(135deg, #34d399 0%, #059669 100%) !important;
+  color: #031c13 !important;
+  border: 1px solid rgba(167, 243, 208, 0.5) !important;
+  border-radius: 9px;
+  padding: 7px 14px !important;
+  font-family: var(--font-baslik);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+}
+
+.btn-logo-yerlestir:hover {
+  filter: brightness(1.07);
+}
+
+.profil-yetki-not {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--altin);
+  font-weight: 600;
+}
+
 .profil-kart {
   max-width: none !important;
   margin: 0 !important;

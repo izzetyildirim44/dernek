@@ -10,21 +10,79 @@ public class IndexModel : DernekSayfa
 
     public DernekProfil P { get; private set; } = new();
     public string LogoAdres { get; private set; } = "";
+    public bool YetkiliYonetici { get; private set; }
 
-    void LogoYenile()
+    void DurumYenile()
     {
-        var yol = Depo.DernekLogoGoreliYol(DernekId);
+        YetkiliYonetici = Depo.DernekYonetimYetkisiVarMi(User.KullaniciId(), DernekId);
+        var logoYetkili = Depo.DernekLogoGormeYetkisiVarMi(User.KullaniciId(), DernekId, DernekId);
+        var yol = logoYetkili ? Depo.DernekLogoGoreliYol(DernekId) : "";
         LogoAdres = yol.Length > 0 ? Yol(yol) : "";
         ViewData["DernekLogo"] = LogoAdres;
     }
 
-    public IActionResult OnGet()
+    public IActionResult OnGet(int logoTamam = 0, int logoSilindi = 0)
     {
         var p = Depo.DernekProfilGetir(DernekId);
         if (p is null) return RedirectToPage("/Dernekler/Index");
         P = p;
-        LogoYenile();
+        DurumYenile();
+        if (logoTamam == 1)
+            Tamam = "Dernek logosu yerleştirildi. Bu logo yalnızca derneğinize özeldir; başka hiçbir dernek tarafından görülemez.";
+        else if (logoSilindi == 1)
+            Tamam = "Dernek logosu kaldırıldı.";
         return Page();
+    }
+
+    public IActionResult OnPostLogoYukle(IFormFile? LogoDosya)
+    {
+        var mevcut = Depo.DernekProfilGetir(DernekId);
+        if (mevcut is null) return RedirectToPage("/Dernekler/Index");
+        P = mevcut;
+
+        try
+        {
+            if (!Depo.DernekYonetimYetkisiVarMi(User.KullaniciId(), DernekId))
+                throw new InvalidOperationException("Dernek logosunu yalnızca dernek başkanı (yönetici) yerleştirebilir.");
+
+            if (LogoDosya is null || LogoDosya.Length == 0)
+                throw new InvalidOperationException("Lütfen yerleştirilecek logo görselini seçin.");
+
+            if (LogoDosya.Length > 5_000_000)
+                throw new InvalidOperationException("Logo dosyası en fazla 5 MB olabilir.");
+
+            using var akis = LogoDosya.OpenReadStream();
+            Depo.DernekLogoKaydet(DernekId, LogoDosya.FileName, akis);
+            return LocalRedirect(Yol("/Profil?logoTamam=1"));
+        }
+        catch (Exception ex)
+        {
+            Uyari = ex.Message;
+            DurumYenile();
+            return Page();
+        }
+    }
+
+    public IActionResult OnPostLogoSil()
+    {
+        var mevcut = Depo.DernekProfilGetir(DernekId);
+        if (mevcut is null) return RedirectToPage("/Dernekler/Index");
+        P = mevcut;
+
+        try
+        {
+            if (!Depo.DernekYonetimYetkisiVarMi(User.KullaniciId(), DernekId))
+                throw new InvalidOperationException("Dernek logosunu yalnızca dernek başkanı (yönetici) kaldırabilir.");
+
+            Depo.DernekLogoSil(DernekId);
+            return LocalRedirect(Yol("/Profil?logoSilindi=1"));
+        }
+        catch (Exception ex)
+        {
+            Uyari = ex.Message;
+            DurumYenile();
+            return Page();
+        }
     }
 
     public IActionResult OnPost(
@@ -118,8 +176,8 @@ public class IndexModel : DernekSayfa
 
         try
         {
-            if (!Yonetici)
-                throw new InvalidOperationException("Profil bilgilerini güncellemek için yönetici yetkisi gerekir.");
+            if (!Depo.DernekYonetimYetkisiVarMi(User.KullaniciId(), DernekId))
+                throw new InvalidOperationException("Profil bilgilerini ve dernek logosunu yalnızca dernek başkanı (yönetici) güncelleyebilir.");
 
             if (LogoDosya is not null && LogoDosya.Length > 0)
             {
@@ -136,7 +194,7 @@ public class IndexModel : DernekSayfa
             Depo.DernekProfilKaydet(DernekId, p);
             P = Depo.DernekProfilGetir(DernekId) ?? p;
             ViewData["DernekAd"] = P.Ad;
-            LogoYenile();
+            DurumYenile();
             if (Sistem)
                 ViewData["DernekListe"] = Depo.DernekListe();
             Tamam = "Dernek profili, logo ve kurul bilgileri kaydedildi.";
@@ -145,7 +203,7 @@ public class IndexModel : DernekSayfa
         {
             Uyari = ex.Message;
             P = p;
-            LogoYenile();
+            DurumYenile();
         }
         return Page();
     }

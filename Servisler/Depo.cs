@@ -519,13 +519,74 @@ public sealed class Depo
     public (string Yol, string ContentType, long Surum)? DernekLogoBul(int dernekId)
     {
         if (dernekId <= 0) return null;
+        var klasor = Path.Combine(_logoKok, dernekId.ToString());
+        if (Directory.Exists(klasor))
+        {
+            foreach (var (uzanti, mime) in LogoTurleri)
+            {
+                var yol = Path.Combine(klasor, "logo" + uzanti);
+                if (File.Exists(yol))
+                    return (yol, mime, File.GetLastWriteTimeUtc(yol).Ticks);
+            }
+        }
+        // Eski düz dosya yapısı varsa kendi izole klasörüne taşı
         foreach (var (uzanti, mime) in LogoTurleri)
         {
-            var yol = Path.Combine(_logoKok, dernekId + uzanti);
-            if (File.Exists(yol))
-                return (yol, mime, File.GetLastWriteTimeUtc(yol).Ticks);
+            var eskiYol = Path.Combine(_logoKok, dernekId + uzanti);
+            if (!File.Exists(eskiYol)) continue;
+            try
+            {
+                Directory.CreateDirectory(klasor);
+                var yeniYol = Path.Combine(klasor, "logo" + uzanti);
+                File.Move(eskiYol, yeniYol, overwrite: true);
+                return (yeniYol, mime, File.GetLastWriteTimeUtc(yeniYol).Ticks);
+            }
+            catch
+            {
+                return (eskiYol, mime, File.GetLastWriteTimeUtc(eskiYol).Ticks);
+            }
         }
         return null;
+    }
+
+    public bool DernekLogoGormeYetkisiVarMi(int kullaniciId, int istenenDernekId, int oturumDernekId)
+    {
+        if (kullaniciId <= 0 || istenenDernekId <= 0 || istenenDernekId != oturumDernekId)
+            return false;
+
+        using var bag = Ac();
+        using var k = bag.CreateCommand();
+        k.CommandText = "SELECT DernekId, Rol, Aktif FROM Kullanici WHERE Id=$i";
+        k.Parameters.AddWithValue("$i", kullaniciId);
+        using var r = k.ExecuteReader();
+        if (!r.Read() || r.GetInt32(2) != 1) return false;
+
+        var rol = r.GetString(1);
+        if (rol == Oturum.Sistem)
+            return DernekGetir(istenenDernekId) is not null;
+
+        var kulDernekId = r.IsDBNull(0) ? 0 : r.GetInt32(0);
+        return kulDernekId == istenenDernekId;
+    }
+
+    public bool DernekYonetimYetkisiVarMi(int kullaniciId, int dernekId)
+    {
+        if (kullaniciId <= 0 || dernekId <= 0) return false;
+        using var bag = Ac();
+        using var k = bag.CreateCommand();
+        k.CommandText = "SELECT DernekId, Rol, Aktif FROM Kullanici WHERE Id=$i";
+        k.Parameters.AddWithValue("$i", kullaniciId);
+        using var r = k.ExecuteReader();
+        if (!r.Read() || r.GetInt32(2) != 1) return false;
+
+        var rol = r.GetString(1);
+        if (rol == Oturum.Sistem)
+            return DernekGetir(dernekId) is not null;
+        if (rol != Oturum.Yonetici)
+            return false;
+
+        var kulDernekId = r.IsDBNull(0) ? 0 : r.GetInt32(0);
+        return kulDernekId == dernekId;
     }
 
     public string DernekLogoGoreliYol(int dernekId)
@@ -536,24 +597,49 @@ public sealed class Depo
 
     public void DernekLogoKaydet(int dernekId, string dosyaAdi, Stream akis)
     {
-        if (dernekId <= 0) throw new InvalidOperationException("Geçersiz dernek.");
-        var uzanti = Path.GetExtension(dosyaAdi ?? "").ToLowerInvariant();
-        if (Array.TrueForAll(LogoTurleri, t => t.Uzanti != uzanti))
-            throw new InvalidOperationException("Logo yalnızca PNG, JPG, WEBP veya GIF formatında olabilir.");
+        if (dernekId <= 0 || DernekGetir(dernekId) is null)
+            throw new InvalidOperationException("Geçersiz dernek.");
+
+        using var ms = new MemoryStream();
+        akis.CopyTo(ms);
+        if (ms.Length == 0)
+            throw new InvalidOperationException("Logo dosyası boş.");
+        if (ms.Length > 5_000_000)
+            throw new InvalidOperationException("Logo dosyası en fazla 5 MB olabilir.");
+
+        var gercekUzanti = GercekGorselUzantisi(ms.GetBuffer(), (int)ms.Length)
+            ?? throw new InvalidOperationException("Geçersiz görsel dosyası. Yalnızca gerçek PNG, JPG, WEBP veya GIF yüklenebilir.");
 
         DernekLogoSil(dernekId);
-        var hedef = Path.Combine(_logoKok, dernekId + uzanti);
-        using var fs = File.Create(hedef);
-        akis.CopyTo(fs);
+        var klasor = Path.Combine(_logoKok, dernekId.ToString());
+        Directory.CreateDirectory(klasor);
+        var hedef = Path.Combine(klasor, "logo" + gercekUzanti);
+        File.WriteAllBytes(hedef, ms.ToArray());
+    }
+
+    static string? GercekGorselUzantisi(byte[] b, int len)
+    {
+        if (len >= 8 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47)
+            return ".png";
+        if (len >= 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF)
+            return ".jpg";
+        if (len >= 12 && b[0] == 0x52 && b[1] == 0x49 && b[2] == 0x46 && b[3] == 0x46 &&
+            b[8] == 0x57 && b[9] == 0x45 && b[10] == 0x42 && b[11] == 0x50)
+            return ".webp";
+        if (len >= 6 && b[0] == 0x47 && b[1] == 0x49 && b[2] == 0x46 && b[3] == 0x38)
+            return ".gif";
+        return null;
     }
 
     public void DernekLogoSil(int dernekId)
     {
         if (dernekId <= 0) return;
+        var klasor = Path.Combine(_logoKok, dernekId.ToString());
+        try { if (Directory.Exists(klasor)) Directory.Delete(klasor, true); } catch { /* kilit */ }
         foreach (var (uzanti, _) in LogoTurleri)
         {
-            var yol = Path.Combine(_logoKok, dernekId + uzanti);
-            try { if (File.Exists(yol)) File.Delete(yol); } catch { /* kilit */ }
+            var eskiYol = Path.Combine(_logoKok, dernekId + uzanti);
+            try { if (File.Exists(eskiYol)) File.Delete(eskiYol); } catch { /* kilit */ }
         }
     }
 

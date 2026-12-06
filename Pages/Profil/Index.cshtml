@@ -18,7 +18,7 @@
         </div>
         <div class="profil-ust-aksiyon no-print">
             <button type="button" class="btn-ince" onclick="window.print()">Künyeyi Yazdır</button>
-            @if (Model.Yonetici)
+            @if (Model.YetkiliYonetici)
             {
                 <button type="submit" form="profil-form" class="btn">Kaydet</button>
             }
@@ -27,9 +27,9 @@
 
     @if (Model.Uyari is not null) { <p class="uyari">@Model.Uyari</p> }
     @if (Model.Tamam is not null) { <p class="tamam">@Model.Tamam</p> }
-    @if (!Model.Yonetici)
+    @if (!Model.YetkiliYonetici)
     {
-        <p class="uyari">Profil bilgilerini düzenlemek için yönetici yetkisi gerekir.</p>
+        <p class="uyari">Dernek logosunu yerleştirme ve profil bilgilerini düzenleme yetkisi yalnızca bu derneğin başkanına (yöneticiye) aittir.</p>
     }
 
     <div class="kartlar sayilar profil-ozet-kartlar">
@@ -52,6 +52,7 @@
     </div>
 
     <form id="profil-form" class="profil-form-kapsam" method="post" enctype="multipart/form-data">
+        <fieldset class="profil-fieldset" disabled="@(!Model.YetkiliYonetici ? "disabled" : null)">
         <section class="form profil-kart">
             <div class="profil-kart-baslik">
                 <span class="profil-etiket">01 · KİMLİK, LOGO VE SİCİL</span>
@@ -74,17 +75,36 @@
                     </div>
                 </div>
                 <div class="profil-logo-icerik">
-                    <strong>Dernek Logosu / Amblemi</strong>
-                    <p>PNG, JPG, WEBP veya GIF formatında yükleyebilirsiniz (en fazla 5 MB). Yüklenen logo sol menüde, tahsilat makbuzlarında ve üye kabul / ayrılış formlarında otomatik kullanılır.</p>
-                    @if (Model.Yonetici)
+                    <span class="profil-izole-rozet">DERNEĞE ÖZEL İZOLE LOGO</span>
+                    <strong>@p.Ad — Özel Dernek Logosu / Amblemi</strong>
+                    <p>Her derneğin logosu birbirinden tamamen ayrı tutulur; bu logo yalnızca <strong>@p.Ad</strong> oturumlarında (sol menü, makbuzlar, üye kabul/ayrılış formları) görünür, başka hiçbir dernek tarafından görülemez. PNG, JPG, WEBP veya GIF (en fazla 5 MB) yüklenebilir.</p>
+                    @if (Model.YetkiliYonetici)
                     {
                         <input type="hidden" name="LogoKaldir" id="profil-logo-kaldir" value="0" />
                         <input type="file" id="profil-logo-dosya" name="LogoDosya" accept=".png,.jpg,.jpeg,.webp,.gif,image/png,image/jpeg,image/webp,image/gif" hidden />
                         <div class="profil-logo-butonlar no-print">
                             <label for="profil-logo-dosya" class="btn-satir-ekle profil-logo-sec-btn">Logo Seç / Değiştir</label>
-                            <button type="button" id="profil-logo-sil-btn" class="btn-sil" hidden="@(Model.LogoAdres.Length == 0 ? "hidden" : null)">Logoyu Kaldır</button>
+                            <button type="submit"
+                                    id="profil-logo-yukle-btn"
+                                    class="btn-logo-yerlestir"
+                                    formaction="@Model.Yol("/Profil?handler=LogoYukle")"
+                                    formnovalidate
+                                    hidden>Logoyu Yerleştir</button>
+                            @if (Model.LogoAdres.Length > 0)
+                            {
+                                <button type="submit"
+                                        id="profil-logo-sil-btn"
+                                        class="btn-sil"
+                                        formaction="@Model.Yol("/Profil?handler=LogoSil")"
+                                        formnovalidate
+                                        onclick="return confirm('Dernek logosunu kaldırmak istediğinize emin misiniz?')">Logoyu Kaldır</button>
+                            }
                             <span id="profil-logo-durum" class="profil-logo-durum"></span>
                         </div>
+                    }
+                    else
+                    {
+                        <span class="profil-yetki-not">Logo yerleştirme ve değiştirme yetkisi yalnızca dernek başkanına (yöneticiye) aittir.</span>
                     }
                 </div>
             </div>
@@ -360,7 +380,7 @@
                 <textarea name="Notlar" placeholder="Dernek sicili, lokal izni, taşınmaz bilgisi veya diğer idari notlar...">@p.Notlar</textarea>
             </label>
 
-            @if (Model.Yonetici)
+            @if (Model.YetkiliYonetici)
             {
                 <div class="form-aksiyon no-print">
                     <button type="submit">Profil Bilgilerini Kaydet</button>
@@ -368,6 +388,7 @@
                 </div>
             }
         </section>
+        </fieldset>
     </form>
 </div>
 
@@ -439,7 +460,7 @@
     var kaldirInp = document.getElementById("profil-logo-kaldir");
     var onizleme = document.getElementById("profil-logo-onizleme");
     var bosKutu = document.getElementById("profil-logo-bos");
-    var silBtn = document.getElementById("profil-logo-sil-btn");
+    var yukleBtn = document.getElementById("profil-logo-yukle-btn");
     var durumYazi = document.getElementById("profil-logo-durum");
 
     if (dosyaInp && onizleme && bosKutu) {
@@ -455,20 +476,8 @@
             onizleme.src = URL.createObjectURL(f);
             onizleme.hidden = false;
             bosKutu.hidden = true;
-            if (silBtn) silBtn.hidden = false;
-            if (durumYazi) durumYazi.textContent = "Seçildi: " + f.name + " (Kaydet ile uygulanır)";
-        });
-    }
-
-    if (silBtn && onizleme && bosKutu) {
-        silBtn.addEventListener("click", function () {
-            if (dosyaInp) dosyaInp.value = "";
-            if (kaldirInp) kaldirInp.value = "1";
-            onizleme.removeAttribute("src");
-            onizleme.hidden = true;
-            bosKutu.hidden = false;
-            silBtn.hidden = true;
-            if (durumYazi) durumYazi.textContent = "Logo kaldırılacak (Kaydet ile uygulanır)";
+            if (yukleBtn) yukleBtn.hidden = false;
+            if (durumYazi) durumYazi.textContent = "Seçildi: " + f.name + " — 'Logoyu Yerleştir' veya 'Kaydet' ile tamamlayın.";
         });
     }
 })();

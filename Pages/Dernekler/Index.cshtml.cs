@@ -27,7 +27,7 @@ public class IndexModel : DernekSayfa
             Adres = "";
             return;
         }
-        var hedef = id ?? DernekId;
+        var hedef = Sistem ? (id ?? DernekId) : DernekId;
         var d = Depo.DernekGetir(hedef);
         if (d is null) return;
         Id = d.Id;

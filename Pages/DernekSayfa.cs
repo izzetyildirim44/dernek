@@ -36,7 +36,8 @@ public abstract class DernekSayfa : PageModel
                 return;
             }
             ViewData["DernekAd"] = d.Ad;
-            var logoYol = Depo.DernekLogoGoreliYol(DernekId);
+            var logoYetkili = Depo.DernekLogoGormeYetkisiVarMi(User.KullaniciId(), DernekId, DernekId);
+            var logoYol = logoYetkili ? Depo.DernekLogoGoreliYol(DernekId) : "";
             ViewData["DernekLogo"] = logoYol.Length > 0 ? Yol(logoYol) : "";
             if (Sistem)
                 ViewData["DernekListe"] = Depo.DernekListe();
