@@ -59,7 +59,6 @@
         <div class="yan-alt">
             <span class="yan-kullanici">@User.Ad() · @Oturum.RolYazi(User.Rol())</span>
             <a class="yan-sifre-btn" href="@((ViewContext.HttpContext.Request.PathBase.Value ?? "") + "/Kullanicilar?sifre=1")">Şifremi Değiştir</a>
-            <a class="yan-ana-giris" href="https://www.evrakhane.com.tr/" onclick="window.location.href=window.location.origin+'/';return false;">← Ana Giriş Merkezi</a>
             <form method="post" asp-page="/Giris" asp-page-handler="Cikis">
                 <button type="submit" class="cikis">Çıkış Yap</button>
             </form>

@@ -839,23 +839,6 @@ body.panel-govde {
   max-width: 580px;
 }
 
-.yan-ana-giris {
-  display: block !important;
-  text-align: center;
-  padding: 7px 10px !important;
-  margin: 0 !important;
-  border-radius: 8px !important;
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  color: var(--altin) !important;
-  font-size: 12.5px !important;
-}
-
-.yan-ana-giris:hover {
-  background: rgba(243, 210, 138, 0.14) !important;
-  border-color: var(--cizgi-parlak) !important;
-}
-
 .cikis {
   font: inherit;
   font-family: var(--font-baslik);
