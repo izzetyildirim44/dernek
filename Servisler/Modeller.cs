@@ -171,6 +171,7 @@ public sealed class YilRapor
     public int Yil { get; set; }
     public decimal Toplanacak { get; set; }
     public decimal Toplanan { get; set; }
+    public decimal Kalan { get; set; }
     public decimal Devreden { get; set; }
     public decimal Toplam { get; set; }
 }

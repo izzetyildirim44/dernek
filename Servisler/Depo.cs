@@ -1785,6 +1785,7 @@ public sealed class Depo
         var yillar = KayitYillari(dernekId);
         var borc = new Dictionary<int, decimal>();
         var odenen = new Dictionary<int, decimal>();
+        var kalan = new Dictionary<int, decimal>();
         var manuelDevir = new Dictionary<int, decimal>();
         using var bag = Ac();
         using (var k = bag.CreateCommand())
@@ -1815,6 +1816,31 @@ public sealed class Depo
         }
         using (var k = bag.CreateCommand())
         {
+            k.CommandText = """
+                SELECT b.Yil,
+                       IFNULL(SUM(CASE WHEN b.Toplam - IFNULL(o.Toplam, 0) > 0 THEN b.Toplam - IFNULL(o.Toplam, 0) ELSE 0 END), 0)
+                FROM (
+                  SELECT Yil, UyeId, SUM(Tutar) AS Toplam
+                  FROM AidatBorc WHERE DernekId=$d
+                  GROUP BY Yil, UyeId
+                ) b
+                LEFT JOIN (
+                  SELECT CAST(substr(Tarih, 1, 4) AS INTEGER) AS Yil, UyeId, SUM(Tutar) AS Toplam
+                  FROM Odeme WHERE DernekId=$d
+                  GROUP BY CAST(substr(Tarih, 1, 4) AS INTEGER), UyeId
+                ) o ON o.Yil = b.Yil AND o.UyeId = b.UyeId
+                GROUP BY b.Yil
+                """;
+            k.Parameters.AddWithValue("$d", dernekId);
+            using var r = k.ExecuteReader();
+            while (r.Read())
+            {
+                var y = r.GetInt32(0);
+                if (YilGecerli(y)) kalan[y] = Convert.ToDecimal(r.GetDouble(1));
+            }
+        }
+        using (var k = bag.CreateCommand())
+        {
             k.CommandText = "SELECT Yil, Tutar FROM YilDevir WHERE DernekId=$d";
             k.Parameters.AddWithValue("$d", dernekId);
             using var r = k.ExecuteReader();
@@ -1830,6 +1856,7 @@ public sealed class Depo
         {
             borc.TryGetValue(y, out var toplanacak);
             odenen.TryGetValue(y, out var toplanan);
+            kalan.TryGetValue(y, out var kalanAlacak);
             var devreden = manuelDevir.TryGetValue(y, out var sabitDevir) ? sabitDevir : oncekiToplam;
             var toplam = toplanan + devreden;
             oncekiToplam = toplam;
@@ -1838,6 +1865,7 @@ public sealed class Depo
                 Yil = y,
                 Toplanacak = toplanacak,
                 Toplanan = toplanan,
+                Kalan = kalanAlacak,
                 Devreden = devreden,
                 Toplam = toplam
             });

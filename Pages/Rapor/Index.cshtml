@@ -7,7 +7,7 @@
 
 <div class="rapor-sayfa">
 <h1>Rapor</h1>
-<p class="ozet">Yıllık aidat: toplanacak, toplanan, bir önceki yılın toplamı (Devir) ve toplam. Toplam, toplanan aidat ile devirin toplamıdır.</p>
+<p class="ozet">Yıllık aidat özeti: tüm üyelerden toplanması gereken aidat (Toplanacak Aidat), üyelerden toplanan aidat (Toplanan Aidat), halen ödenmeyen alacak toplamı (Kalan Aidat), önceki yıldan devir ve genel toplam.</p>
 
 <div class="rapor-yillar">
 @foreach (var y in Model.Yillar)
@@ -23,6 +23,10 @@
                 <tr>
                     <th>Toplanan Aidat</th>
                     <td class="sag">@Depo.Tl(y.Toplanan)</td>
+                </tr>
+                <tr>
+                    <th>Kalan Aidat</th>
+                    <td class="sag @(y.Kalan > 0 ? "kalan-var" : null)">@Depo.Tl(y.Kalan)</td>
                 </tr>
                 <tr>
                     <th>@(y.Yil - 1) Devir</th>
