@@ -1,0 +1,109 @@
+@page
+@model FiyatlandirmaModel
+@{
+    Layout = "_GirisLayout";
+    ViewData["Title"] = "Fiyatlandırma Politikası";
+}
+
+<section class="evk-fiyat-sayfa" aria-label="Dernek Takip Fiyatlandırma Politikası">
+    <div class="evk-fiyat-ust">
+        <div class="evk-etiket-pil">ŞEFFAF FİYATLANDIRMA POLİTİKASI · YILLIK ABONELİK</div>
+        <h1 class="evk-fiyat-baslik">Dernekler İçin Net ve Sürprizsiz <span>Yıllık Kullanım Paketleri</span></h1>
+        <p class="evk-fiyat-aciklama">
+            Derneklerin yıllık aidat toplama döngüsüne ve yönetim kurulu bütçe kararlarına uygun olarak aylık fatura takibi yerine
+            <strong>sabit yıllık abonelik</strong> modeli uygulanır. Sunucu barındırma, SSL güvenliği, günlük yedekleme ve .NET 10 güncellemeleri tüm paketlere dahildir.
+        </p>
+    </div>
+
+    <div class="evk-fiyat-grid">
+        <article class="evk-fiyat-kart">
+            <div class="evk-fiyat-kart-ust">
+                <span class="evk-paket-etiket">BAŞLANGIÇ PAKETİ</span>
+                <h2>Küçük Ölçekli Dernekler</h2>
+                <p>Köy, mahalle, çevre, okul aile ve yeni kurulan dernekler için ideal başlangıç yapısı.</p>
+            </div>
+            <div class="evk-fiyat-etiket-kutu">
+                <div class="evk-fiyat-rakam">4.500 ₺ <small>/ yıllık</small></div>
+                <span class="evk-fiyat-aylik">250 aktif üyeye kadar · Aylık ~375 ₺ karşılığı</span>
+            </div>
+            <ul class="evk-fiyat-madde">
+                <li>Derneğe özel tam izole veri alanı ve özel logo</li>
+                <li>250 aktif üyeye kadar üye sicil ve grup takibi</li>
+                <li>Excel şablonundan tek tıkla hızlı üye aktarımı</li>
+                <li>Yıllık aidat borçlandırma ve tahsilat makbuzu</li>
+                <li>Üye Kabul ve İstifa / Ayrılış resmi A4 formları</li>
+                <li>Gelir-gider kasa defteri ve yıllık devir raporu</li>
+            </ul>
+        </article>
+
+        <article class="evk-fiyat-kart populer">
+            <div class="evk-populer-rozet">EN ÇOK TERCİH EDİLEN</div>
+            <div class="evk-fiyat-kart-ust">
+                <span class="evk-paket-etiket altin">STANDART PAKET</span>
+                <h2>Orta Ölçekli Aktif Dernekler</h2>
+                <p>Yardımlaşma, dayanışma, hemşehri, mezun ve kültür dernekleri için tam kapsamlı paket.</p>
+            </div>
+            <div class="evk-fiyat-etiket-kutu">
+                <div class="evk-fiyat-rakam">7.500 ₺ <small>/ yıllık</small></div>
+                <span class="evk-fiyat-aylik">250 – 1.000 üye arası · Aylık ~625 ₺ karşılığı</span>
+            </div>
+            <ul class="evk-fiyat-madde">
+                <li><strong>Başlangıç paketindeki tüm modüller dahil</strong></li>
+                <li>1.000 aktif üyeye kadar sicil ve borç takibi</li>
+                <li>A4 çiftli toplu tahsilat makbuzu ve 9 pt A4 üye listesi</li>
+                <li>Yönetim, denetim kurulu ve IBAN künye yönetimi</li>
+                <li>Toplantı karar özetleri ve dijital resmi evrak arşivi</li>
+                <li>Çoklu yönetici / kullanıcı yetkilendirme</li>
+                <li><strong>İlk kurulum, logo düzenleme ve veri aktarımı hediye</strong></li>
+            </ul>
+        </article>
+
+        <article class="evk-fiyat-kart">
+            <div class="evk-fiyat-kart-ust">
+                <span class="evk-paket-etiket turkuaz">KURUMSAL PAKET</span>
+                <h2>Büyük Dernek ve Federasyonlar</h2>
+                <p>Yüksek üye hacmine sahip meslek dernekleri, kulüpler ve çok şubeli STK yapıları için.</p>
+            </div>
+            <div class="evk-fiyat-etiket-kutu">
+                <div class="evk-fiyat-rakam">13.500 ₺ <small>/ yıllık</small></div>
+                <span class="evk-fiyat-aylik">1.000+ / Sınırsız üye · Aylık ~1.125 ₺ karşılığı</span>
+            </div>
+            <ul class="evk-fiyat-madde">
+                <li><strong>Standart paketteki tüm özellikler ve modüller</strong></li>
+                <li>Sınırsız aktif/pasif üye ve dijital evrak arşivi</li>
+                <li>Geçmiş yıllara ait Excel ve defter verilerinin tam göçü</li>
+                <li>Çoklu şube / alt temsilcilik yönetim desteği</li>
+                <li>Periyodik harici yedekleme ve öncelikli teknik destek</li>
+                <li><strong>Ücretsiz anahtar teslim kurulum ve yönetici eğitimi</strong></li>
+            </ul>
+        </article>
+    </div>
+
+    <div class="evk-politika-grid">
+        <div class="evk-politika-kutu">
+            <h3>İlk Kurulum ve Eski Veri Aktarım Politikası</h3>
+            <p>
+                Derneğinizin mevcut Excel listelerinin veya fiziki defter kayıtlarının temizlenip sisteme hatasız aktarılması,
+                dernek logosunun yüksek çözünürlüklü şeffaf formata kavuşturulması ve önceki yıl kasa devir bakiyesinin açılması
+                tek seferlik <strong>2.500 ₺</strong> hizmet bedeline tabidir. <strong>Standart</strong> ve <strong>Kurumsal</strong> yıllık paketlerde bu kurulum hizmeti ücretsiz olarak sunulur.
+            </p>
+        </div>
+        <div class="evk-politika-kutu">
+            <h3>Veri Gizliliği, İzolasyon ve Yenileme İlkeleri</h3>
+            <p>
+                Sistemde yer alan her derneğin üye bilgileri, aidat tahsilatları, evrakları ve kurumsal logosu birbirinden tamamen bağımsız ve izole tutulur;
+                hiçbir dernek başka bir derneğin kaydını veya logosunu göremez. Yıl içinde ek modül veya sürpriz bakım ücreti talep edilmez; abonelik sonlandırıldığında tüm veriler Excel formatında eksiksiz teslim edilir.
+            </p>
+        </div>
+    </div>
+
+    <div class="evk-fiyat-alt-aksiyon">
+        <a class="evk-submit-btn evk-fiyat-don-btn" asp-page="/Giris">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span>Kullanıcı Giriş Ekranına Dön</span>
+        </a>
+    </div>
+</section>

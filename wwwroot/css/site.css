@@ -2976,3 +2976,291 @@ body:has(.uye-sayfa.yazdir) .icerik {
   accent-color: var(--zumrut);
   cursor: pointer;
 }
+
+/* ==========================================================================
+   FİYATLANDIRMA POLİTİKASI SAYFASI VE GİRİŞ BUTONLARI (/dernek/Fiyatlandirma)
+   ========================================================================== */
+.evk-fiyat-ust-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(243, 210, 138, 0.16) 0%, rgba(56, 189, 248, 0.12) 100%);
+  border: 1px solid rgba(243, 210, 138, 0.38);
+  color: var(--altin);
+  text-decoration: none;
+  font-family: var(--font-baslik);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: all 0.18s ease;
+}
+
+.evk-fiyat-ust-btn:hover {
+  background: linear-gradient(135deg, rgba(243, 210, 138, 0.28) 0%, rgba(56, 189, 248, 0.18) 100%);
+  border-color: var(--altin);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.evk-vitrin-fiyat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(243, 210, 138, 0.14) 0%, rgba(12, 68, 184, 0.24) 100%);
+  border: 1px solid rgba(243, 210, 138, 0.36);
+  color: var(--yazi);
+  text-decoration: none;
+  font-size: 13px;
+  line-height: 1.4;
+  transition: all 0.2s ease;
+}
+
+.evk-vitrin-fiyat-btn:hover {
+  border-color: var(--altin);
+  background: linear-gradient(135deg, rgba(243, 210, 138, 0.22) 0%, rgba(12, 68, 184, 0.34) 100%);
+  transform: translateY(-1px);
+}
+
+.evk-vitrin-fiyat-sol {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.evk-vitrin-fiyat-sol svg {
+  color: var(--altin);
+  flex-shrink: 0;
+}
+
+.evk-vitrin-fiyat-sol strong {
+  color: var(--altin);
+  font-family: var(--font-baslik);
+}
+
+.evk-vitrin-fiyat-ok {
+  font-family: var(--font-baslik);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--altin);
+  flex-shrink: 0;
+}
+
+.evk-fiyat-sayfa {
+  display: grid;
+  gap: 24px;
+}
+
+.evk-fiyat-ust {
+  text-align: center;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.evk-fiyat-baslik {
+  font-family: var(--font-baslik);
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 12px 0 10px;
+  color: var(--yazi);
+}
+
+.evk-fiyat-baslik span {
+  background: linear-gradient(135deg, #ffffff 0%, #f9e4b7 50%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.evk-fiyat-aciklama {
+  margin: 0;
+  color: var(--soluk);
+  font-size: 14.5px;
+  line-height: 1.62;
+}
+
+.evk-fiyat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.evk-fiyat-kart {
+  position: relative;
+  border-radius: 20px;
+  padding: 26px 24px;
+  background: var(--cam);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.evk-fiyat-kart.populer {
+  background:
+    radial-gradient(420px 240px at 50% 0%, rgba(212, 168, 79, 0.18), transparent 72%),
+    var(--cam-ust);
+  border-color: rgba(243, 210, 138, 0.48);
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(243, 210, 138, 0.18);
+}
+
+.evk-populer-rozet {
+  position: absolute;
+  top: -12px;
+  right: 20px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #f9e7bc 0%, var(--altin-2) 100%);
+  color: #061024;
+  font-family: var(--font-baslik);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  box-shadow: 0 6px 16px rgba(212, 168, 79, 0.35);
+}
+
+.evk-paket-etiket {
+  display: inline-block;
+  font-family: var(--font-kod);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #6ee7b7;
+  margin-bottom: 6px;
+}
+
+.evk-paket-etiket.altin {
+  color: var(--altin);
+}
+
+.evk-paket-etiket.turkuaz {
+  color: var(--turkuaz);
+}
+
+.evk-fiyat-kart-ust h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-baslik);
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--yazi);
+}
+
+.evk-fiyat-kart-ust p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--soluk);
+  line-height: 1.5;
+}
+
+.evk-fiyat-etiket-kutu {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(4, 9, 24, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.evk-fiyat-rakam {
+  font-family: var(--font-baslik);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--altin);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.evk-fiyat-rakam small {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--soluk);
+}
+
+.evk-fiyat-aylik {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--soluk-2);
+}
+
+.evk-fiyat-madde {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+  font-size: 13.2px;
+  color: var(--yazi);
+  line-height: 1.45;
+}
+
+.evk-fiyat-madde li {
+  position: relative;
+  padding-left: 22px;
+}
+
+.evk-fiyat-madde li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--zumrut);
+  font-weight: 800;
+}
+
+.evk-politika-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.evk-politika-kutu {
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: rgba(8, 15, 36, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.evk-politika-kutu h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-baslik);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--altin);
+}
+
+.evk-politika-kutu p {
+  margin: 0;
+  font-size: 13.3px;
+  color: var(--soluk);
+  line-height: 1.6;
+}
+
+.evk-fiyat-alt-aksiyon {
+  display: flex;
+  justify-content: center;
+}
+
+.evk-fiyat-don-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: auto !important;
+  padding: 12px 24px !important;
+  text-decoration: none;
+}
+
+@media (max-width: 960px) {
+  .evk-fiyat-grid,
+  .evk-politika-grid {
+    grid-template-columns: 1fr;
+  }
+}

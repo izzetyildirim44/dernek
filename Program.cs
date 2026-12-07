@@ -39,6 +39,7 @@ builder.Services.AddRazorPages(o =>
 {
     o.Conventions.AuthorizeFolder("/");
     o.Conventions.AllowAnonymousToPage("/Giris");
+    o.Conventions.AllowAnonymousToPage("/Fiyatlandirma");
     o.Conventions.AllowAnonymousToPage("/Kurulum");
     o.Conventions.AllowAnonymousToPage("/Error");
 }).AddMvcOptions(o =>
@@ -71,7 +72,9 @@ app.UseRouting();
 app.Use(async (ctx, next) =>
 {
     var p = ctx.Request.Path.Value ?? "";
-    if (p.StartsWith("/Kurulum", StringComparison.OrdinalIgnoreCase) || p.Contains('.', StringComparison.Ordinal))
+    if (p.StartsWith("/Kurulum", StringComparison.OrdinalIgnoreCase)
+        || p.StartsWith("/Fiyatlandirma", StringComparison.OrdinalIgnoreCase)
+        || p.Contains('.', StringComparison.Ordinal))
     {
         await next();
         return;
